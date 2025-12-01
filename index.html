@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Quản Trị Hệ Thống Mạng Windows</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Cấu hình màu sắc -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        stone: {
+                            50: '#fafaf9',
+                            100: '#f5f5f4',
+                            200: '#e7e5e4',
+                            800: '#292524',
+                            900: '#1c1917',
+                        },
+                        tech: {
+                            blue: '#1d4ed8',
+                            dark: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+        .code-blank {
+            display: inline-block;
+            min-width: 50px;
+            border-bottom: 2px solid #f59e0b;
+            color: transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 0 4px;
+            background-color: #f3f4f6;
+            border-radius: 4px;
+        }
+        .code-blank:hover, .code-blank.revealed {
+            color: #1d4ed8;
+            background-color: #dbeafe;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-stone-200 shadow-sm z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-tech-blue text-white p-2 rounded-lg font-bold">W</div>
+                <h1 class="text-xl font-bold text-stone-800 hidden sm:block">Ôn Tập Quản Trị Mạng Windows</h1>
+                <h1 class="text-xl font-bold text-stone-800 sm:hidden">Windows Admin</h1>
+            </div>
+            <div class="text-sm text-stone-500">Đề cương rút gọn</div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <nav class="w-64 bg-white border-r border-stone-200 hidden md:flex flex-col">
+            <div class="p-4 space-y-2">
+                <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item w-full text-left px-4 py-3 rounded-lg hover:bg-stone-100 font-medium text-stone-600 transition-colors flex items-center gap-2 bg-stone-100 text-tech-blue">
+                    <span>📊</span> Tổng Quan
+                </button>
+                <button onclick="navigate('theory')" id="nav-theory" class="nav-item w-full text-left px-4 py-3 rounded-lg hover:bg-stone-100 font-medium text-stone-600 transition-colors flex items-center gap-2">
+                    <span>📚</span> Lý Thuyết (Dạng 1)
+                </button>
+                <button onclick="navigate('practice')" id="nav-practice" class="nav-item w-full text-left px-4 py-3 rounded-lg hover:bg-stone-100 font-medium text-stone-600 transition-colors flex items-center gap-2">
+                    <span>💻</span> Điền Khuyết (Dạng 2)
+                </button>
+                <button onclick="navigate('calculation')" id="nav-calculation" class="nav-item w-full text-left px-4 py-3 rounded-lg hover:bg-stone-100 font-medium text-stone-600 transition-colors flex items-center gap-2">
+                    <span>🧮</span> Tính Toán (Dạng 3)
+                </button>
+            </div>
+            <div class="mt-auto p-4 border-t border-stone-200">
+                <div class="bg-amber-50 p-3 rounded-lg border border-amber-100">
+                    <p class="text-xs text-amber-800 font-semibold">Mẹo ôn tập</p>
+                    <p class="text-xs text-amber-700 mt-1">Sử dụng tính năng tính toán để hiểu rõ công thức RAID và Chi phí.</p>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Nav Bottom -->
+        <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-stone-200 flex justify-around p-2 z-50">
+            <button onclick="navigate('dashboard')" class="flex flex-col items-center p-2 text-stone-600 hover:text-tech-blue">
+                <span class="text-xl">📊</span>
+                <span class="text-[10px]">Tổng Quan</span>
+            </button>
+            <button onclick="navigate('theory')" class="flex flex-col items-center p-2 text-stone-600 hover:text-tech-blue">
+                <span class="text-xl">📚</span>
+                <span class="text-[10px]">Lý Thuyết</span>
+            </button>
+            <button onclick="navigate('practice')" class="flex flex-col items-center p-2 text-stone-600 hover:text-tech-blue">
+                <span class="text-xl">💻</span>
+                <span class="text-[10px]">Điền Từ</span>
+            </button>
+            <button onclick="navigate('calculation')" class="flex flex-col items-center p-2 text-stone-600 hover:text-tech-blue">
+                <span class="text-xl">🧮</span>
+                <span class="text-[10px]">Tính Toán</span>
+            </button>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto p-4 pb-20 md:p-8 bg-stone-50" id="main-content">
+            <!-- Dynamic Content Injected Here -->
+        </main>
+    </div>
+    <!-- JS Logic Start -->
+    <script>
+        // --- Dữ liệu Lý thuyết & Bài tập ---
+        
+        const theoryData = [
+            { id: '1.1', chapter: 1, question: "Trình bày các phiên bản Windows Server & Xu hướng công nghệ.", answer: "• <b>Phiên bản:</b> 2003, 2008, 2012, 2016, 2019, 2022.<br>• <b>Xu hướng:</b><br>- 32-bit ➔ 64-bit hoàn toàn.<br>- GUI ➔ Server Core (Nhẹ, bảo mật).<br>- Tích hợp ảo hóa (Hyper-V) & Cloud (Azure).<br>- Quản trị tự động (PowerShell, Admin Center).", topic: "Cài Đặt" },
+            { id: '1.5', chapter: 1, question: "Tại sao Server cần IP tĩnh? Cách cấu hình?", answer: "• <b>Tại sao:</b><br>- <i>Ổn định:</i> Đảm bảo Client luôn tìm thấy Server.<br>- <i>Định danh:</i> Các dịch vụ DNS, Firewall dựa trên IP cố định.<br>• <b>Cấu hình:</b><br>Server Manager ➔ Local Server ➔ Ethernet ➔ Properties ➔ IPv4 ➔ Use the following IP address (Nhập IP, Mask, Gateway, DNS).", topic: "Cài Đặt" },
+            { id: '2.1', chapter: 2, question: "Phân biệt Workgroup và Domain.", answer: "• <b>Workgroup:</b> Ngang hàng, dữ liệu phân tán, bảo mật thấp. Phù hợp nhóm nhỏ (<10 máy).<br>• <b>Domain:</b> Client-Server (DC quản lý), dữ liệu tập trung, bảo mật cao, mở rộng tốt. Phù hợp doanh nghiệp.", topic: "Active Directory" },
+            { id: '2.2', chapter: 2, question: "Chức năng & Thành phần Active Directory.", answer: "• <b>Chức năng:</b> Xác thực (Authentication) & Ủy quyền (Authorization). Quản lý tài nguyên.<br>• <b>Thành phần:</b> Objects (User, PC), OU (Tổ chức), Domain (Ranh giới bảo mật), Tree, Forest.", topic: "Active Directory" },
+            { id: '3.2', chapter: 3, question: "Chức năng các nhóm quản trị tích hợp sẵn.", answer: "• <b>Domain Admins:</b> Toàn quyền trong Domain.<br>• <b>Enterprise Admins:</b> Toàn quyền trong Forest (Root Domain).<br>• <b>Account Operators:</b> Quản lý User/Group (trừ Admin).<br>• <b>Backup Operators:</b> Sao lưu/Phục hồi DC, đăng nhập tại chỗ.", topic: "User & Group" },
+            { id: '3.3', chapter: 3, question: "Phân biệt Group Scopes: Domain Local, Global, Universal.", answer: "• <b>Domain Local:</b> Gán quyền (Permission) trên máy cục bộ/domain.<br>• <b>Global:</b> Gom nhóm User cùng chức năng.<br>• <b>Universal:</b> Gom nhóm Global từ nhiều domain.<br>• <b>Quy tắc:</b> AGUDLP.", topic: "User & Group" },
+            { id: '4.5', chapter: 4, question: "Phân biệt User Rights vs Permissions.", answer: "• <b>Permissions:</b> Quyền truy cập đối tượng (File, Folder). VD: Read, Write.<br>• <b>User Rights:</b> Quyền thực hiện hành động hệ thống. VD: Log on locally, Shutdown, Backup.<br>• <b>3 quyền quan trọng:</b> Log on locally, Shutdown, Backup.", topic: "Bảo Mật" },
+            { id: '4.8', chapter: 4, question: "Computer Config vs User Config trong GPO.", answer: "• <b>Computer Config:</b> Áp dụng cho máy tính (bất kể ai dùng). Hiệu lực khi Startup.<br>• <b>User Config:</b> Áp dụng cho người dùng (bất kể ngồi máy nào). Hiệu lực khi Logon.", topic: "Bảo Mật" },
+            { id: '5.2', chapter: 5, question: "Đặc điểm các loại Dynamic Disk Volume.", answer: "• <b>Simple:</b> 1 ổ, không chịu lỗi.<br>• <b>Spanned:</b> Gộp ổ, ghi tuần tự, rủi ro cao.<br>• <b>Striped (RAID 0):</b> Ghi song song, nhanh nhất, không chịu lỗi.<br>• <b>Mirrored (RAID 1):</b> An toàn (bản sao), tốn 50% dung lượng.<br>• <b>RAID-5:</b> Min 3 ổ, có Parity, chịu lỗi 1 ổ, cân bằng.", topic: "Quản Lý Đĩa" },
+            { id: '5.9', chapter: 5, question: "Disk Quota là gì? Cách thiết lập.", answer: "• <b>Khái niệm:</b> Giới hạn dung lượng đĩa tối đa cho mỗi user trên phân vùng NTFS.<br>• <b>Cách làm:</b> Chuột phải ổ đĩa ➔ Properties ➔ Tab Quota ➔ Enable & Set Limit.", topic: "Quản Lý Đĩa" },
+            { id: '6.1', chapter: 6, question: "Phân biệt Full, Incremental, Differential Backup.", answer: "• <b>Full:</b> Backup tất cả. Khôi phục nhanh, tốn chỗ.<br>• <b>Incremental:</b> Backup thay đổi so với lần gần nhất. Tốn ít chỗ, khôi phục lâu.<br>• <b>Differential:</b> Backup thay đổi so với Full gần nhất. Khôi phục nhanh hơn Incremental.", topic: "Sao Lưu" },
+            { id: '6.10', chapter: 6, question: "Kịch bản ứng phó Ransomware.", answer: "1. <b>Cô lập:</b> Ngắt mạng ngay lập tức.<br>2. <b>Đánh giá:</b> Xác định thời điểm.<br>3. <b>Khôi phục:</b> Xóa sạch/Cài lại HĐH ➔ Restore từ bản Backup Offline.<br>4. <b>Phòng ngừa:</b> Patch, Antivirus, Backup 3-2-1.", topic: "Sao Lưu" },
+            { id: '7.1', chapter: 7, question: "DFS (Namespace & Replication) là gì?", answer: "• <b>DFS Namespace:</b> Tên miền ảo duy nhất gom nhóm thư mục chia sẻ (VD: \\\\domain\\Data).<br>• <b>DFS Replication:</b> Đồng bộ dữ liệu giữa các server (Dự phòng & Tăng tốc).", topic: "Quản Lý File" },
+            { id: '7.2', chapter: 7, question: "Share Permission vs NTFS Permission.", answer: "• <b>Share Perm:</b> Chỉ tác dụng qua mạng. Đơn giản (Read, Change, Full).<br>• <b>NTFS Perm:</b> Tác dụng cả local & mạng. Chi tiết.<br>• <b>Effective Permission:</b> Giao của Share & NTFS (Hạn chế nhất).", topic: "Quản Lý File" },
+            { id: '8.1', chapter: 8, question: "Phân biệt Local, Roaming, Mandatory Profile.", answer: "• <b>Local:</b> Lưu tại máy, không theo user.<br>• <b>Roaming:</b> Lưu tại Server, tải về khi logon. Dữ liệu đi theo user.<br>• <b>Mandatory:</b> Roaming chỉ đọc. Thay đổi bị mất khi logoff. (Dùng cho Lab).", topic: "Môi Trường User" },
+            { id: '8.6', chapter: 8, question: "Lỗi Roaming Profile & Khắc phục.", answer: "• <b>Lỗi:</b> Logon chậm (do file nặng), lỗi đồng bộ.<br>• <b>Khắc phục:</b> Dùng <b>Folder Redirection</b> (chuyển My Docs/Desktop ra Server), dùng Disk Quota.", topic: "Môi Trường User" }
+        ];
+
+        const practiceData = {
+            fillInTheBlank: [
+                { q: "Để tạo một Mirrored Volume (RAID 1), cần chính xác [2] ổ đĩa vật lý.", a: "2" },
+                { q: "Khi cấu hình RAID 5 từ 3 ổ đĩa 500GB, tổng dung lượng khả dụng là [1000] GB.", a: "1000" },
+                { q: "Sao lưu chỉ lưu lại thay đổi so với bản Full Backup gần nhất là [Incremental] Backup.", a: "Incremental" },
+                { q: "Để khôi phục Active Directory, cần bản sao lưu [System State].", a: "System State" },
+                { q: "Share Permission 'Read' + NTFS 'Modify' = Effective Permission [Read].", a: "Read" },
+                { q: "Tính năng ẩn thư mục không có quyền truy cập là [ABE] (Access-Based Enumeration).", a: "ABE" }
+            ],
+            powershell: [
+                { desc: "Tạo OU 'GIANGVIEN' có chống xóa nhầm", code: "New-ADOrganizationalUnit -Name \"GIANGVIEN\" -Path \"dc=caothang,dc=edu,dc=vn\" -ProtectedFromAccidentalDeletion [ $true ]" },
+                { desc: "Tạo Group 'GV' (Global, Security)", code: "New-ADGroup -Name \"GV\" -GroupScope [ Global ] -GroupCategory [ Security ] -Path \"ou=GIANGVIEN...\"" },
+                { desc: "Tạo User 'Le Van An'", code: "New-ADUser -Name \"Le Van An\" -SamAccountName \"[ anlv ]\" -Enabled $true" },
+                { desc: "Thêm User vào Group", code: "Add-ADGroupMember -Identity \"GV\" -Members \"[ anlv ]\"" },
+                { desc: "Liệt kê User trong OU", code: "Get-ADUser -Filter * -SearchBase \"[ ou=GIANGVIEN,dc=caothang,dc=edu,dc=vn ]\"" }
+            ]
+        };
+  
+          // --- State Management ---
+        let currentView = 'dashboard';
+        let searchQuery = '';
+
+        // --- Navigation Logic ---
+        function navigate(viewId) {
+            currentView = viewId;
+            
+            // Update UI Active State
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('bg-stone-100', 'text-tech-blue');
+            });
+            const navBtn = document.getElementById(`nav-${viewId}`);
+            if(navBtn) navBtn.classList.add('bg-stone-100', 'text-tech-blue');
+
+            renderContent();
+        }
+
+        // --- Render Functions ---
+
+        function renderContent() {
+            const container = document.getElementById('main-content');
+            container.innerHTML = '';
+            container.classList.add('fade-in');
+
+            if (currentView === 'dashboard') {
+                renderDashboard(container);
+            } else if (currentView === 'theory') {
+                renderTheory(container);
+            } else if (currentView === 'practice') {
+                renderPractice(container);
+            } else if (currentView === 'calculation') {
+                renderCalculation(container);
+            }
+        }
+
+        function renderDashboard(container) {
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div class="bg-gradient-to-r from-tech-blue to-tech-dark text-white p-6 rounded-2xl shadow-lg">
+                        <h2 class="text-2xl font-bold mb-2">Chào mừng bạn trở lại!</h2>
+                        <p class="opacity-90">Đây là hệ thống ôn tập tương tác cho môn Quản trị Hệ thống Mạng Windows. Hãy chọn một module để bắt đầu.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div onclick="navigate('theory')" class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 cursor-pointer hover:shadow-md transition-shadow">
+                            <div class="text-3xl mb-3">📚</div>
+                            <h3 class="font-bold text-lg mb-1">Lý Thuyết</h3>
+                            <p class="text-sm text-stone-500">${theoryData.length} câu hỏi trọng tâm đã được lọc.</p>
+                        </div>
+                        <div onclick="navigate('practice')" class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 cursor-pointer hover:shadow-md transition-shadow">
+                            <div class="text-3xl mb-3">💻</div>
+                            <h3 class="font-bold text-lg mb-1">Điền Khuyết</h3>
+                            <p class="text-sm text-stone-500">Luyện tập PowerShell và các khái niệm ngắn.</p>
+                        </div>
+                        <div onclick="navigate('calculation')" class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 cursor-pointer hover:shadow-md transition-shadow">
+                            <div class="text-3xl mb-3">🧮</div>
+                            <h3 class="font-bold text-lg mb-1">Bài Tập Tính Toán</h3>
+                            <p class="text-sm text-stone-500">RAID, Chi phí, Băng thông & Quy mô.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg">
+                        <h4 class="font-bold text-amber-800">Lưu ý quan trọng</h4>
+                        <p class="text-sm text-amber-900 mt-1">Đề cương này tập trung vào các câu hỏi <b>Màu Xanh</b> (trọng tâm) từ tài liệu gốc. Hãy chú ý kỹ phần <i>Gợi ý trả lời</i> trong mục Lý thuyết.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTheory(container) {
+            const filteredData = theoryData.filter(item => 
+                item.question.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                item.answer.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+
+            let html = `
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-stone-800">Ngân Hàng Lý Thuyết</h2>
+                            <p class="text-stone-500 text-sm">Bấm vào thẻ để xem đáp án (Active Recall)</p>
+                        </div>
+                        <input type="text" placeholder="Tìm kiếm câu hỏi..." 
+                            class="w-full sm:w-64 px-4 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-tech-blue"
+                            oninput="updateSearch(this.value)">
+                    </div>
+                    <div class="space-y-4">
+            `;
+
+            if (filteredData.length === 0) {
+                html += `<div class="text-center py-10 text-stone-500">Không tìm thấy kết quả nào.</div>`;
+            }
+
+            filteredData.forEach(item => {
+                html += `
+                    <div class="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden transition-all duration-300 hover:shadow-md group">
+                        <div class="p-5 cursor-pointer flex justify-between items-start" onclick="toggleAnswer('${item.id}')">
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="bg-stone-100 text-stone-600 text-xs px-2 py-1 rounded font-semibold">Chương ${item.chapter}</span>
+                                    <span class="bg-blue-50 text-tech-blue text-xs px-2 py-1 rounded font-semibold">${item.topic}</span>
+                                </div>
+                                <h3 class="font-bold text-lg text-stone-800 group-hover:text-tech-blue transition-colors">Câu ${item.id}: ${item.question}</h3>
+                            </div>
+                            <span class="text-stone-400 transform transition-transform" id="icon-${item.id}">▼</span>
+                        </div>
+                        <div id="ans-${item.id}" class="hidden bg-stone-50 border-t border-stone-100 p-5 text-stone-700 leading-relaxed animate-slideDown">
+                            ${item.answer}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+            
+            // Re-focus search if needed
+            const input = container.querySelector('input');
+            if(input) {
+                input.value = searchQuery;
+                input.focus();
+            }
+        }
+
+        function updateSearch(val) {
+            searchQuery = val;
+            renderTheory(document.getElementById('main-content'));
+        }
+
+        function toggleAnswer(id) {
+            const ansDiv = document.getElementById(`ans-${id}`);
+            const icon = document.getElementById(`icon-${id}`);
+            if (ansDiv.classList.contains('hidden')) {
+                ansDiv.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                ansDiv.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function renderPractice(container) {
+            let html = `
+                <div class="max-w-4xl mx-auto space-y-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-stone-800 mb-2">Điền Từ & PowerShell</h2>
+                        <p class="text-stone-500 text-sm">Bấm vào các ô trống <span class="bg-stone-200 px-2 rounded">___</span> để xem đáp án.</p>
+                    </div>
+
+                    <!-- Fill in the blank section -->
+                    <div class="bg-white rounded-xl shadow-sm border border-stone-200 p-6">
+                        <h3 class="font-bold text-lg mb-4 text-tech-blue border-b pb-2">Phần 1: Lý thuyết điền từ</h3>
+                        <div class="space-y-4">
+            `;
+
+            practiceData.fillInTheBlank.forEach((item, index) => {
+                const parts = item.q.split(/\[(.*?)\]/);
+                html += `<div class="p-3 bg-stone-50 rounded-lg"><span class="font-bold text-stone-400 mr-2">${index+1}.</span>`;
+                for (let i = 0; i < parts.length; i++) {
+                    if (i % 2 === 1) { // This is the answer part
+                        html += `<span class="code-blank" onclick="this.classList.add('revealed')">${parts[i]}</span>`;
+                    } else {
+                        html += parts[i];
+                    }
+                }
+                html += `</div>`;
+            });
+
+            html += `
+                        </div>
+                    </div>
+
+                    <!-- PowerShell section -->
+                    <div class="bg-white rounded-xl shadow-sm border border-stone-200 p-6">
+                        <h3 class="font-bold text-lg mb-4 text-tech-blue border-b pb-2">Phần 2: Lệnh PowerShell</h3>
+                        <div class="space-y-6">
+            `;
+
+            practiceData.powershell.forEach((item, index) => {
+                const parts = item.code.split(/\[(.*?)\]/);
+                html += `
+                    <div>
+                        <p class="text-sm font-semibold text-stone-600 mb-1">${item.desc}</p>
+                        <div class="font-mono bg-stone-900 text-stone-300 p-4 rounded-lg text-sm overflow-x-auto">
+                            <span class="text-yellow-400">PS C:\\></span> 
+                `;
+                for (let i = 0; i < parts.length; i++) {
+                    if (i % 2 === 1) {
+                         html += `<span class="bg-stone-700 text-transparent px-2 py-0.5 rounded cursor-pointer hover:bg-stone-600 hover:text-white transition-all select-none" onclick="this.classList.remove('text-transparent'); this.classList.remove('select-none')">${parts[i]}</span>`;
+                    } else {
+                        html += parts[i];
+                    }
+                }
+                html += `</div></div>`;
+            });
+
+            html += `</div></div></div>`;
+            container.innerHTML = html;
+        }
+
+        function renderCalculation(container) {
+            container.innerHTML = `
+                <div class="max-w-5xl mx-auto space-y-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-stone-800 mb-2">Bài Tập Tính Toán</h2>
+                        <p class="text-stone-500 text-sm">Công cụ tương tác giúp bạn hiểu bản chất các bài toán trong đề thi.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Cost Calculator -->
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                            <h3 class="font-bold text-lg text-tech-blue mb-4">1. Tính Chi Phí Nhân Công</h3>
+                            <div class="space-y-3 mb-4">
+                                <div><label class="text-xs font-bold text-stone-500">Giờ cài Server</label><input type="number" id="cost-server" value="1.5" class="w-full border rounded p-1"></div>
+                                <div><label class="text-xs font-bold text-stone-500">Giờ cấu hình AD</label><input type="number" id="cost-ad" value="0.5" class="w-full border rounded p-1"></div>
+                                <div class="flex gap-2">
+                                    <div class="flex-1"><label class="text-xs font-bold text-stone-500">Số User</label><input type="number" id="cost-users" value="3" class="w-full border rounded p-1"></div>
+                                    <div class="flex-1"><label class="text-xs font-bold text-stone-500">Giờ/User</label><input type="number" id="cost-per-user" value="0.25" class="w-full border rounded p-1"></div>
+                                </div>
+                                <div><label class="text-xs font-bold text-stone-500">Đơn giá (VNĐ/Giờ)</label><input type="number" id="cost-rate" value="1000000" class="w-full border rounded p-1"></div>
+                                <button onclick="calcCost()" class="w-full bg-tech-blue text-white py-2 rounded hover:bg-blue-800 transition">Tính Toán</button>
+                            </div>
+                            <div class="bg-stone-50 p-3 rounded text-center">
+                                <p class="text-sm text-stone-500">Tổng Chi Phí:</p>
+                                <p id="cost-result" class="text-xl font-bold text-amber-600">2,750,000 VNĐ</p>
+                            </div>
+                        </div>
+
+                        <!-- RAID 5 Calculator -->
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                            <h3 class="font-bold text-lg text-tech-blue mb-4">2. Dung Lượng RAID-5</h3>
+                            <div class="space-y-3 mb-4">
+                                <div><label class="text-xs font-bold text-stone-500">Số lượng ổ cứng (Min 3)</label><input type="number" id="raid-count" value="3" min="3" class="w-full border rounded p-1"></div>
+                                <div><label class="text-xs font-bold text-stone-500">Dung lượng mỗi ổ (GB)</label><input type="number" id="raid-size" value="300" class="w-full border rounded p-1"></div>
+                                <button onclick="calcRaid()" class="w-full bg-tech-blue text-white py-2 rounded hover:bg-blue-800 transition">Tính Toán</button>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="raidChart"></canvas>
+                            </div>
+                            <p class="text-xs text-center text-stone-400 mt-2">Công thức: (N - 1) * Size. Quota không ảnh hưởng dung lượng vật lý.</p>
+                        </div>
+
+                        <!-- Profile Sync -->
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                            <h3 class="font-bold text-lg text-tech-blue mb-4">3. Thời Gian Đồng Bộ Profile</h3>
+                            <div class="space-y-3 mb-4">
+                                <div><label class="text-xs font-bold text-stone-500">Dung lượng Profile (MB)</label><input type="number" id="prof-size" value="200" class="w-full border rounded p-1"></div>
+                                <div><label class="text-xs font-bold text-stone-500">Tốc độ mạng (MB/s)</label><input type="number" id="prof-speed" value="10" class="w-full border rounded p-1"></div>
+                                <button onclick="calcProfile()" class="w-full bg-tech-blue text-white py-2 rounded hover:bg-blue-800 transition">Tính Thời Gian</button>
+                            </div>
+                            <div class="flex items-center justify-between bg-stone-50 p-3 rounded">
+                                <span class="text-sm text-stone-500">Thời gian cần thiết:</span>
+                                <span id="prof-result" class="font-bold text-tech-blue">20 Giây</span>
+                            </div>
+                        </div>
+
+                         <!-- DC Planning -->
+                         <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                            <h3 class="font-bold text-lg text-tech-blue mb-4">4. Quy hoạch Domain Controller</h3>
+                            <div class="space-y-3 mb-4">
+                                <div><label class="text-xs font-bold text-stone-500">Tổng số User</label><input type="number" id="dc-users" value="1200" class="w-full border rounded p-1"></div>
+                                <div><label class="text-xs font-bold text-stone-500">Số lượng chi nhánh</label><input type="number" id="dc-branches" value="4" class="w-full border rounded p-1"></div>
+                                <button onclick="calcDC()" class="w-full bg-tech-blue text-white py-2 rounded hover:bg-blue-800 transition">Tính Toán</button>
+                            </div>
+                            <div class="bg-stone-50 p-3 rounded">
+                                <p class="text-sm text-stone-500">Kết quả tối ưu:</p>
+                                <p id="dc-result" class="font-bold text-amber-600">4 DCs (Mỗi chi nhánh 1 cái)</p>
+                                <p class="text-xs text-stone-400 mt-1">Lý thuyết: 1 DC/500 user. Thực tế: Cần DC tại mỗi chi nhánh.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            // Initialize chart after DOM update
+            setTimeout(initRaidChart, 100);
+        }
+
+        // --- Calculation Logic ---
+
+        function calcCost() {
+            const server = parseFloat(document.getElementById('cost-server').value);
+            const ad = parseFloat(document.getElementById('cost-ad').value);
+            const users = parseFloat(document.getElementById('cost-users').value);
+            const perUser = parseFloat(document.getElementById('cost-per-user').value);
+            const rate = parseFloat(document.getElementById('cost-rate').value);
+
+            const totalHours = server + ad + (users * perUser);
+            const totalCost = totalHours * rate;
+
+            document.getElementById('cost-result').innerText = totalCost.toLocaleString('vi-VN') + " VNĐ";
+        }
+
+        let raidChartInstance = null;
+        function initRaidChart() {
+            const ctx = document.getElementById('raidChart').getContext('2d');
+            raidChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Dung lượng Khả dụng (Usable)', 'Dung lượng Parity (Lost)'],
+                    datasets: [{
+                        data: [600, 300], // Default 3 disks * 300
+                        backgroundColor: ['#1d4ed8', '#f59e0b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function calcRaid() {
+            const count = parseInt(document.getElementById('raid-count').value);
+            const size = parseInt(document.getElementById('raid-size').value);
+            
+            if(count < 3) { alert("RAID 5 cần tối thiểu 3 ổ!"); return; }
+
+            const usable = (count - 1) * size;
+            const parity = size; // In RAID 5, capacity of 1 disk is effectively used for parity distributed across all
+            
+            if (raidChartInstance) {
+                raidChartInstance.data.datasets[0].data = [usable, parity];
+                raidChartInstance.update();
+            }
+        }
+
+        function calcProfile() {
+            const size = parseFloat(document.getElementById('prof-size').value);
+            const speed = parseFloat(document.getElementById('prof-speed').value);
+            
+            const time = size / speed;
+            document.getElementById('prof-result').innerText = time.toFixed(2) + " Giây";
+        }
+
+        function calcDC() {
+            const users = parseInt(document.getElementById('dc-users').value);
+            const branches = parseInt(document.getElementById('dc-branches').value);
+            
+            const technicalMin = Math.ceil(users / 500);
+            // Recommendation: At least 1 per branch + meet user load
+            const recommended = Math.max(technicalMin, branches);
+
+            document.getElementById('dc-result').innerHTML = `${recommended} DCs <span class="text-sm font-normal text-stone-600">(Tính toán kỹ thuật: ${technicalMin})</span>`;
+        }
+
+        // Initialize
+  
